@@ -5,12 +5,13 @@ import Link from "next/link";
 import ChessBoard from "@/components/chess/chessBoard";
 import GameOverModal from "@/components/chess/gameOverModal";
 import { Button } from "@/components/ui/button";
-import { useGameBlackTime, useGameEndingReason, useGameMoveTurn, useGamePgn, useGameResult, useGameStatus,
+import { useGamePlayerSide, useGameBlackTime, useGameEndingReason, useGameMoveTurn, useGamePgn, useGameResult, useGameStatus,
   useGameStoreActions, useGameWhiteTime} from "@/stores/useGameStore";
 import { usePreferredViewMode, usePreferencesActions } from "@/stores/usePreferencesStore";
 
 export default function ChessPage() {
-  const [isBoardFlipped, setIsBoardFlipped] = useState(false);
+  const playerSide = useGamePlayerSide();
+  const [isBoardFlipped, setIsBoardFlipped] = useState(playerSide === "b");
   const pgn = useGamePgn();
   const status = useGameStatus();
   const result = useGameResult();
