@@ -6,10 +6,12 @@ export type PromotionPiece = "q" | "r" | "b" | "n";
 export type FENPiece = { square: Square; type: PieceSymbol; color: Color } 
 export type GameOverStatus = { isOver: boolean; result?: GameResult; reason?: string };
 
+
 export type GameStore = {
     id: string | null;
     matchType: MatchType;
     timeControlMode: TimeControlMode;
+    playerSide: Color
     status: GameStatus;
     result: GameResult | null;
     endingReason: string;
@@ -20,9 +22,11 @@ export type GameStore = {
     blackTimeMs: number;
 
     actions: {
-        initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode;
-            timeMs?: number; fen?: string;}) => void;
+        initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; 
+            timeMs?: number; fen?: string; playerSide?: Color}) => void;
         makeMove: (from: string, to: string, promotion?: PromotionPiece) => boolean
+        setMatchType: (matchType: MatchType) => void
+        setTimeControlMode: (timeControlMode: TimeControlMode) => void
         setClocks: (whiteMs: number, blackMs: number) => void
         endGame: (result: GameResult, status?: GameStatus, endingReason?: string) => void
         resetGame: () => void

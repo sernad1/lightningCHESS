@@ -6,25 +6,16 @@ import { getGameOverStatus } from "@/lib/services/gameover";
 const chess = new Chess();
 
 export const useGameStore = create<GameStore>()((set, get) => ({
-  id: null,
-  matchType: "ONLINE",
-  timeControlMode: "RAPID",
-  status: "WAITING",
-  result: null,
-  endingReason: "",
-  fen: chess.fen(),
-  pgn: "",
-  turn: chess.turn(),
-  whiteTimeMs: 600000,
-  blackTimeMs: 600000,
+  id: null, matchType: "ONLINE", timeControlMode: "RAPID", playerSide: "w", status: "WAITING", result: null, endingReason: "",
+  fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, blackTimeMs: 600000,
 
   actions: {
-    initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", timeMs = 600000, fen}) => {
+    initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", timeMs = 600000, fen, playerSide = get().playerSide}) => {
 
       if (fen) chess.load(fen);
       else chess.reset();
 
-      set({ id, matchType, timeControlMode, status: "IN_PROGRESS", result: null, endingReason: "", fen: chess.fen(), pgn: chess.pgn(),
+      set({ id, matchType, timeControlMode, playerSide, status: "IN_PROGRESS", result: null, endingReason: "", fen: chess.fen(), pgn: chess.pgn(),
         turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs});
     },
 
@@ -47,6 +38,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       }
     },
 
+    setMatchType: (matchType) => set({matchType}),
+    setTimeControlMode: (timeControlMode) => set({timeControlMode}),
     setClocks: (whiteTimeMs, blackTimeMs) => set({ whiteTimeMs, blackTimeMs }),
     endGame: (result, status = "COMPLETED", endingReason = "" ) => set({ status, result, endingReason }),
     resetGame: () => {
@@ -59,6 +52,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 export const useGameId = () => useGameStore((state) => state.id);
 export const useGameMatchType = () => useGameStore((state) => state.matchType);
 export const useGameTimeControlMode = () => useGameStore((state) => state.timeControlMode);
+export const useGamePlayerSide = () => useGameStore((state) => state.playerSide);
 export const useGameStatus = () => useGameStore((state) => state.status);
 export const useGameResult = () => useGameStore((state) => state.result);
 export const useGameEndingReason = () => useGameStore((state) => state.endingReason);

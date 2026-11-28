@@ -23,15 +23,13 @@ enum GameResult {
 enum MatchType {
   VS_AI
   ONLINE
-} // new
+} 
 
 enum TimeControlMode {
   BULLET
   BLITZ
   RAPID
-  CLASSICAL
-  CHESS960
-} // new
+} 
 
 model User {
   id        String   @id @default(cuid()) 
