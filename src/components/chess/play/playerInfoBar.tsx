@@ -1,10 +1,9 @@
-"use client";
-
 import { Color } from "chess.js";
 import { useGameBlackTime, useGameMoveTurn, useGameResult, useGameStatus, useGameWhiteTime} from "@/stores/useGameStore";
 
 interface PlayerInfoBarProps {
   side: Color;
+  username?: string;
 }
 
 function formatTime(ms: number) {
@@ -14,7 +13,7 @@ function formatTime(ms: number) {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-export default function PlayerInfoBar({ side }: PlayerInfoBarProps) {
+export default function PlayerInfoBar({ side, username }: PlayerInfoBarProps) {
   const status = useGameStatus();
   const result = useGameResult();
   const turn = useGameMoveTurn();
@@ -35,7 +34,7 @@ export default function PlayerInfoBar({ side }: PlayerInfoBarProps) {
             isWhite ? "bg-main-white text-main-darkest font-bold" : "bg-main-darkest text-main-white"}`}>
           {isWhite ? "♔" : "♚"}
         </div>
-        <span className="font-semibold text-sm text-main-white">{isWhite ? "Białe" : "Czarne"}</span>
+        <span className="font-semibold text-sm text-main-white">{!username ? isWhite ? "Białe" : "Czarne" : username}</span>
       </div>
 
       <div className="flex items-center gap-2.5">

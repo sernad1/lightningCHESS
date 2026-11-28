@@ -8,8 +8,8 @@ export default async function SettingsPage() {
   if (!session?.user) redirect("/");
 
   return (
-    <SettingsClient>
-      <SettingsFooter/>
-    </SettingsClient>
+      <SettingsClient>
+        <SettingsFooter/>
+      </SettingsClient>
   );
 }
