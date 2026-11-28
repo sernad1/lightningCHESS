@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { useGameStoreActions } from "@/stores/useGameStore";
+import { useGameMatchType, useGameStoreActions, useGameTimeControlMode } from "@/stores/useGameStore";
+import { MatchType } from "@prisma/client";
+import { TimeControlMode } from "@prisma/client";
+import { PreferredSide } from "@/types/zustand/preferences";
+import { usePreferencesActions, usePreferredSide } from "@/stores/usePreferencesStore";
 
-type MatchTypeOption = "ONLINE" | "VS_AI";
-type TimeControlOption = "BULLET" | "BLITZ" | "RAPID";
-type ColorOption = "w" | "b" | "random";
-
-const TIME_MODES: { id: TimeControlOption; label: string; time: string }[] = [
+const TIME_MODES: { id: TimeControlMode; label: string; time: string }[] = [
   { id: "BULLET", label: "Bullet", time: "1 min" },
   { id: "BLITZ", label: "Blitz", time: "3 min" },
   { id: "RAPID", label: "Rapid", time: "10 min" },
@@ -17,16 +17,18 @@ const TIME_MODES: { id: TimeControlOption; label: string; time: string }[] = [
 
 export function GameSetupCard() {
   const router = useRouter();
-  const { initGame } = useGameStoreActions();
-
-  const [matchType, setMatchType] = useState<MatchTypeOption>("VS_AI");
-  const [timeControl, setTimeControl] = useState<TimeControlOption>("RAPID");
-  const [colorPreference, setColorPreference] = useState<ColorOption>("random");
+  const preferredSide = usePreferredSide();
+  const timeControlMode = useGameTimeControlMode();
+  const matchType = useGameMatchType();
+  const { initGame, setMatchType, setTimeControlMode } = useGameStoreActions();
+  const { setPreferedSide } = usePreferencesActions();
+  const [timeControl, setTimeControl] = useState<TimeControlMode>("RAPID");
+  const [colorPreference, setColorPreference] = useState<PreferredSide>("random");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleStartGame = () => {
-    const timeMsMap: Record<TimeControlOption, number> = { BULLET: 60 * 1000, BLITZ: 3 * 60 * 1000, RAPID: 10 * 60 * 1000};
+    const timeMsMap: Record<TimeControlMode, number> = { BULLET: 60 * 1000, BLITZ: 3 * 60 * 1000, RAPID: 10 * 60 * 1000};
 
     initGame({ id: `local-${Date.now()}`, matchType, timeControlMode: timeControl, timeMs: timeMsMap[timeControl]});
 

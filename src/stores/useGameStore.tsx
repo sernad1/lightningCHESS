@@ -6,17 +6,8 @@ import { getGameOverStatus } from "@/lib/services/gameover";
 const chess = new Chess();
 
 export const useGameStore = create<GameStore>()((set, get) => ({
-  id: null,
-  matchType: "ONLINE",
-  timeControlMode: "RAPID",
-  status: "WAITING",
-  result: null,
-  endingReason: "",
-  fen: chess.fen(),
-  pgn: "",
-  turn: chess.turn(),
-  whiteTimeMs: 600000,
-  blackTimeMs: 600000,
+  id: null, matchType: "ONLINE", timeControlMode: "RAPID", status: "WAITING", result: null, endingReason: "",
+  fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, blackTimeMs: 600000,
 
   actions: {
     initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", timeMs = 600000, fen}) => {
@@ -47,6 +38,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       }
     },
 
+    setMatchType: (matchType) => set({matchType}),
+    setTimeControlMode: (timeControlMode) => set({timeControlMode}),
     setClocks: (whiteTimeMs, blackTimeMs) => set({ whiteTimeMs, blackTimeMs }),
     endGame: (result, status = "COMPLETED", endingReason = "" ) => set({ status, result, endingReason }),
     resetGame: () => {

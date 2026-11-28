@@ -23,6 +23,8 @@ export type GameStore = {
         initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode;
             timeMs?: number; fen?: string;}) => void;
         makeMove: (from: string, to: string, promotion?: PromotionPiece) => boolean
+        setMatchType: (matchType: MatchType) => void
+        setTimeControlMode: (timeControlMode: TimeControlMode) => void
         setClocks: (whiteMs: number, blackMs: number) => void
         endGame: (result: GameResult, status?: GameStatus, endingReason?: string) => void
         resetGame: () => void
