@@ -10,29 +10,22 @@ export const googlelogin = async () => {
   await signIn("google", { redirectTo: "/" });
 };
 
-export const credentialslogin = async (
-  prevState: { error?: string } | undefined,
-  formData: FormData
-) => {
+export const credentialslogin = async ( prevState: { error?: string } | undefined, formData: FormData) => {
   const rawData = Object.fromEntries(formData);
   const validatedFields = loginSchema.safeParse(rawData);
 
-  if (!validatedFields.success)
-    return { error: "Nieprawidłowe dane logowania." };
+  if (!validatedFields.success) return { error: validatedFields.error.issues[0].message };
 
   const { email, password } = validatedFields.data;
 
   try {
-    await signIn("credentials", {
-      email,
-      password,
-      redirectTo: "/",
-    });
-  } catch (error) {
+    await signIn("credentials", { email, password, redirectTo: "/"});
+  } 
+  catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {
         case "CredentialsSignin":
-          return { error: "Błędny e-mail lub hasło." };
+          return { error: "Nieprawidłowe dane logowania" };
         default:
           return { error: "Wystąpił błąd podczas logowania." };
       }
