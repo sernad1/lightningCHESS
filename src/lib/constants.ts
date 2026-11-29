@@ -1,4 +1,5 @@
 import { BoardTheme, PieceTheme} from "@/types/zustand/preferences";
+import { TimeControlMode } from "@prisma/client";
 import { PieceSymbol } from "chess.js";
 
 export const PIECE_MODELS: Partial<Record<PieceSymbol, string>> = {
@@ -42,3 +43,9 @@ export const PIECE_THEME_PICKERS_UI = [
   { key: "whitePrimary", label: "Białe bierki" },
   { key: "blackPrimary", label: "Czarne bierki" },
 ] as const
+
+export const STARTING_TIME_MS = {
+    [TimeControlMode.BULLET]: 60_000,   // 1 min
+    [TimeControlMode.BLITZ]: 180_000,   // 3 min
+    [TimeControlMode.RAPID]: 600_000    // 10 min
+} as const;
