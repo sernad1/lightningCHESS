@@ -13,45 +13,43 @@ export function useSquareClick({ fen, turn, disabled = false, makeMove}: UseSqua
   const [selection, setSelection] = useState<{ fen: string; square: Square } | null>(null);
   const selectedSquare = !disabled && selection?.fen === fen ? selection.square : null;
   const possibleMoves = useMemo<Move[]>(() => {
-    if (!selectedSquare) return [];
+    if(!selectedSquare) return [];
 
     const board = new Chess(fen);
     const seen = new Set<Square>();
 
     return board.moves({ square: selectedSquare, verbose: true }).filter((move) => {
-
-        if (seen.has(move.to)) return false;
+      if(seen.has(move.to)) return false;
         seen.add(move.to);
         return true;
       });
-  }, [fen, selectedSquare]);
+    }, [fen, selectedSquare]);
 
-  const handleSquareClick = useCallback((square: Square) => {
-      if (disabled) return;
+    const handleSquareClick = useCallback((square: Square) => {
+      if(disabled) return;
 
       const board = new Chess(fen);
       const clickedPiece = board.get(square);
 
-      if (!selectedSquare) {
-        if (clickedPiece && clickedPiece.color === turn) setSelection({ fen, square });
+      if(!selectedSquare){
+        if(clickedPiece && clickedPiece.color === turn) setSelection({ fen, square });
         return;
       }
 
-      if (selectedSquare === square) {
+      if(selectedSquare === square){
         setSelection(null);
         return;
       }
 
       const moved = makeMove(selectedSquare, square, "q");
 
-      if (moved) setSelection(null);
-      else if (clickedPiece && clickedPiece.color === turn) setSelection({ fen, square });
+      if(moved) setSelection(null);
+      else if(clickedPiece && clickedPiece.color === turn) setSelection({ fen, square });
       else setSelection(null);
     },
     [fen, turn, disabled, selectedSquare, makeMove]
   );
 
   const clearSelection = useCallback(() => { setSelection(null)}, []);
-
   return { selectedSquare, possibleMoves, handleSquareClick, clearSelection};
 }
