@@ -14,7 +14,7 @@ export const credentialslogin = async ( prevState: { error?: string } | undefine
   const rawData = Object.fromEntries(formData);
   const validatedFields = loginSchema.safeParse(rawData);
 
-  if (!validatedFields.success) return { error: validatedFields.error.issues[0].message };
+  if (!validatedFields.success) return { error: validatedFields.error.issues[0].message ?? "Błąd" };
 
   const { email, password } = validatedFields.data;
 
@@ -35,69 +35,55 @@ export const credentialslogin = async ( prevState: { error?: string } | undefine
   }
 };
 
-export const signup = async (
-  prevState: { error?: string } | undefined,
-  formData: FormData
-) => {
+export const signup = async ( prevState: { error?: string } | undefined, formData: FormData) => {
   const rawData = Object.fromEntries(formData);
   const validatedFields = registerSchema.safeParse(rawData);
 
-  if (!validatedFields.success) {
-    const firstError = validatedFields.error.issues[0]?.message;
-    return { error: firstError ?? "Nieprawidłowe dane w formularzu." };
-  }
-
+  if (!validatedFields.success) return { error: validatedFields.error.issues[0]?.message ?? "Błąd" };
+  
   const { username, email, password } = validatedFields.data;
  
-  // Check if the email is already registered
   try{
     const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{email : email},{username: username}],
-      },
-  });
-  if(existingUser){
-    if(existingUser.email === email){
-      return { error: "Ten e-mail jest już zarejestrowany." };
-    }
-    return { error: "Ta nazwa użytkownika jest już zajęta." };
-  }
-
-
-
-  
-
-  const hashedPassword = await bcrypt.hash(password, 11);
-  await prisma.user.create({
-    data: {
-      email: email,
-      username: username,
-      password: hashedPassword,
-    },
-  });
-}catch (error) {
-  console.error("Błąd podczas rejestracji w bazie", error);
-  return {error : "Nie udało się stworzyć konta. Spróbuj ponownie później."};
-}
-
-  try {
-    await signIn("credentials", {
-      email,
-      password,
-      redirectTo: "/",
+      where: { OR: [{email : email}, {username: username}]},
     });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: "Konto utworzone, ale logowanie się nie udało" };
+
+    if(existingUser){
+      if(existingUser.email === email) return { error: "Ten e-mail jest już zarejestrowany." };
+      return { error: "Ta nazwa użytkownika jest już zajęta." };
     }
 
-    throw error;
-  }
+    const hashedPassword = await bcrypt.hash(password, 11);
+    await prisma.user.create({
+      data: {
+        email: email,
+        username: username,
+        password: hashedPassword,
+      },
+    });
+    }
+    catch (error) {
+      console.error("Błąd podczas rejestracji w bazie", error);
+      return {error : "Nie udało się stworzyć konta. Spróbuj ponownie później."};
+    }
+
+    try {
+      await signIn("credentials", { email, password, redirectTo: "/"});
+    } 
+    catch (error) {
+      if (error instanceof AuthError) {
+        switch (error.type) {
+          case "CredentialsSignin":
+            return { error: "Konto zostało utworzono, ale nie dało się zalogować" };
+          default:
+            return { error: "Wystąpił błąd" };
+        }
+      }
+      throw error;
+    }
 };
 
-export const logout = async () => {
-  await signOut({ redirectTo: "/" });
-};
+export const logout = async () => await signOut({ redirectTo: "/" });
 
 export async function deleteAccount() {
   const session = await auth();
