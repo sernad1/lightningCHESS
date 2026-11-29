@@ -23,7 +23,7 @@ export default function ChessBoard({boardFlipped}: ChessBoardProps) {
       {viewMode === "2D" ? (
         <ChessBoard2D isBoardFlipped={boardFlipped} possibleMoves={possibleMoves} selectedSquare={selectedSquare} onSquareClick={handleSquareClick}/>
       ) : (
-        <ChessBoard3D viewFromOpposite={boardFlipped} selectedSquare={selectedSquare} onSquareClick={handleSquareClick}/>
+        <ChessBoard3D viewFromOpposite={boardFlipped} possibleMoves={possibleMoves} onSquareClick={handleSquareClick}/>
       )}
     </div>
   );
