@@ -5,20 +5,20 @@ import * as THREE from 'three';
 
 useLoader.preload(EXRLoader, "/assets/textures/env_map.exr");
 
-export function SceneEnvironment(){
-    const texture = useLoader(EXRLoader, "/assets/textures/env_map.exr");
+export function SceneEnvironment({texture}: {texture: THREE.Texture}){
     const { scene, invalidate } = useThree();
 
     useEffect(() => {
         texture.mapping = THREE.EquirectangularReflectionMapping;    
+
         scene.environment = texture;
-        scene.background = new THREE.Color("#303030");
+        scene.background = texture;
 
         invalidate();
 
         return () => {
-            scene.environment = null;
-            scene.background = null;
+            if(scene.environment === texture) scene.environment = null;
+            if(scene.background === texture) scene.background = null;
         };
     }, [scene, texture, invalidate]);
 

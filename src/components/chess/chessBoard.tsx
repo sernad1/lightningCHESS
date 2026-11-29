@@ -20,11 +20,12 @@ export default function ChessBoard({boardFlipped}: ChessBoardProps) {
 
   return (
     <div className="relative w-full h-full">
-      {viewMode === "2D" ? (
+      <div className={`absolute inset-0 ${viewMode === "2D" ? "visible" : "invisible pointer-events-none"}`}>
         <ChessBoard2D isBoardFlipped={boardFlipped} possibleMoves={possibleMoves} selectedSquare={selectedSquare} onSquareClick={handleSquareClick}/>
-      ) : (
+      </div>
+      <div className={`absolute inset-0 ${viewMode === "3D" ? "visible" : "invisible pointer-events-none"}`}>
         <ChessBoard3D viewFromOpposite={boardFlipped} possibleMoves={possibleMoves} onSquareClick={handleSquareClick}/>
-      )}
+      </div>
     </div>
   );
 }
