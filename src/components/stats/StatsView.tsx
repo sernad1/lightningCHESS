@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { Swords, Target, Trophy, Puzzle } from "lucide-react";
+import { Swords, Target, Trophy, Puzzle, Flame } from "lucide-react";
 import { getUserStatsAction } from "@/actions/stats";
 import OutcomePieChart from "@/components/stats/OutcomePieChart";
 import ColorBarChart from "@/components/stats/ColorBarChart";
+import ModeBarChart from "./ModeBarChart";
 
 export default async function StatsView() {
   const stats = await getUserStatsAction();
@@ -11,7 +12,7 @@ export default async function StatsView() {
     redirect("/");
   }
 
-  const { summary, outcomeChart, colorChart } = stats;
+  const { summary, outcomeChart, colorChart, modeChart } = stats;
 
   return (
     <div className="max-w-5xl mx-auto min-h-full space-y-8 text-main-white pb-20 md:pb-10">
@@ -22,7 +23,7 @@ export default async function StatsView() {
         </p>
       </header>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="bg-main-darkest/80 border border-main-dark/60 rounded-2xl p-5 shadow-lg space-y-2">
           <div className="flex items-center justify-between text-main-light">
             <span className="text-xs font-medium uppercase tracking-wider">
@@ -74,6 +75,21 @@ export default async function StatsView() {
           </p>
           <p className="text-xs text-main-light/80">Rozwiązane zadania</p>
         </div>
+
+        <div className="bg-main-darkest/80 border border-main-dark/60 rounded-2xl p-5 shadow-lg space-y-2">
+          <div className="flex items-center justify-between text-main-light">
+            <span className="text-xs font-medium uppercase tracking-wider">
+              Seria wygranych
+            </span>
+            <Flame className="w-5 h-5 text-main-accent" />
+          </div>
+          <p className="text-3xl font-bold text-main-accent">
+            {summary.currentStreak}
+          </p>
+          <p className="text-xs text-main-light/80">
+            Rekord: {summary.bestStreak}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-6">
@@ -84,6 +100,7 @@ export default async function StatsView() {
           />
           <ColorBarChart data={colorChart} />
         </div>
+        <ModeBarChart data={modeChart} />
       </div>
     </div>
   );
