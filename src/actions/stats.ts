@@ -11,6 +11,8 @@ export interface UserStatsResponse {
     draws: number;
     winRate: number;
     solvedPuzzles: number;
+    currentStreak: number;
+    bestStreak: number;
   };
   outcomeChart: {
     key: "wins" | "draws" | "losses";
@@ -47,11 +49,11 @@ export async function getUserStatsAction(): Promise<UserStatsResponse | null> {
       },
       gamesAsWhite: {
         where: { status: "COMPLETED" },
-        select: { result: true, timeControlMode: true },
+        select: { result: true, timeControlMode: true, createdAt: true },
       },
       gamesAsBlack: {
         where: { status: "COMPLETED" },
-        select: { result: true, timeControlMode: true },
+        select: { result: true, timeControlMode: true, createdAt: true },
       },
     },
   });
@@ -114,7 +116,28 @@ export async function getUserStatsAction(): Promise<UserStatsResponse | null> {
       }
     }
   }
+  const allGames = [
+    ...user.gamesAsWhite.map((g) => ({
+      won: g.result === "WHITE_WIN",
+      createdAt: g.createdAt,
+    })),
+    ...user.gamesAsBlack.map((g) => ({
+      won: g.result === "BLACK_WIN",
+      createdAt: g.createdAt,
+    })),
+  ].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
+  let currentStreak = 0;
+  let bestStreak = 0;
+
+  for (const game of allGames) {
+    if (game.won) {
+      currentStreak++;
+      if (currentStreak > bestStreak) bestStreak = currentStreak;
+    } else {
+      currentStreak = 0;
+    }
+  }
   return {
     summary: {
       totalGames,
@@ -123,6 +146,8 @@ export async function getUserStatsAction(): Promise<UserStatsResponse | null> {
       draws,
       winRate,
       solvedPuzzles: user._count.solvedPuzzles,
+      currentStreak,
+      bestStreak,
     },
     outcomeChart: [
       { key: "wins", label: "Wygrane", value: wins, color: "#9dc88d" },
