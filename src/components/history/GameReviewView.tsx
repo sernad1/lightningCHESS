@@ -13,18 +13,13 @@ import {
 } from "lucide-react";
 import ChessBoard from "@/components/chess/chessBoard";
 import { useGameStoreActions } from "@/stores/useGameStore";
-import { MOCK_GAMES } from "@/lib/mockHistory";
+import { HistoryGameItem } from "@/actions/history";
 
 interface GameReviewViewProps {
-  gameId: string;
+  game: HistoryGameItem;
 }
 
-export default function GameReviewView({ gameId }: GameReviewViewProps) {
-  const game = useMemo(
-    () => MOCK_GAMES.find((g) => g.id === gameId) ?? MOCK_GAMES[0],
-    [gameId],
-  );
-
+export default function GameReviewView({ game }: GameReviewViewProps) {
   const { initGame, endGame } = useGameStoreActions();
   const [boardFlipped, setBoardFlipped] = useState(game.userSide === "b");
   const [currentMoveIndex, setCurrentMoveIndex] = useState(0);
@@ -35,14 +30,18 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
     const sanList: string[] = [];
 
     if (game.pgn) {
-      parser.loadPgn(game.pgn);
-      const history = parser.history();
-      parser.reset();
+      try {
+        parser.loadPgn(game.pgn);
+        const history = parser.history();
+        parser.reset();
 
-      for (const move of history) {
-        parser.move(move);
-        positions.push(parser.fen());
-        sanList.push(move);
+        for (const move of history) {
+          parser.move(move);
+          positions.push(parser.fen());
+          sanList.push(move);
+        }
+      } catch {
+        // Fallback w razie uszkodzonego zapisu PGN
       }
     }
 
@@ -72,7 +71,7 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
       playerSide: game.userSide,
       fen: targetFen,
     });
-    endGame(game.result, "COMPLETED");
+    endGame(game.result ?? "DRAW", "COMPLETED");
   }, [currentMoveIndex, fens, game, initGame, endGame]);
 
   const goFirst = useCallback(() => setCurrentMoveIndex(0), []);
@@ -106,7 +105,6 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Lewa kolumna: Paski graczy + Szachownica (bez zegarów) */}
         <div className="lg:col-span-7 flex flex-col gap-3">
-          {/* Górny gracz */}
           <div className="flex items-center justify-between bg-main-darkest/80 border border-main-dark/60 rounded-2xl px-4 py-3 shadow-lg">
             <div className="flex items-center gap-2.5">
               <span
@@ -117,18 +115,13 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
               <span className="font-semibold text-main-white">
                 {topPlayer.username}
               </span>
-              <span className="text-xs text-main-light/80">
-                ({topPlayer.rating})
-              </span>
             </div>
           </div>
 
-          {/* Szachownica */}
           <div className="w-full aspect-square max-w-[640px] mx-auto rounded-2xl overflow-hidden border border-main-dark/60 shadow-lg">
             <ChessBoard boardFlipped={boardFlipped} />
           </div>
 
-          {/* Dolny gracz */}
           <div className="flex items-center justify-between bg-main-darkest/80 border border-main-dark/60 rounded-2xl px-4 py-3 shadow-lg">
             <div className="flex items-center gap-2.5">
               <span
@@ -139,16 +132,12 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
               <span className="font-semibold text-main-white">
                 {bottomPlayer.username}
               </span>
-              <span className="text-xs text-main-light/80">
-                ({bottomPlayer.rating})
-              </span>
             </div>
           </div>
         </div>
 
         {/* Prawa kolumna: Panel boczny z historią ruchów i nawigacją */}
         <div className="lg:col-span-5 bg-main-darkest/80 border border-main-dark/60 rounded-2xl shadow-lg flex flex-col h-[540px] lg:h-[690px]">
-          {/* Nagłówek panelu */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-main-dark/60">
             <div className="flex items-center gap-3">
               <Link
@@ -175,7 +164,6 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
             </button>
           </div>
 
-          {/* Lista ruchów */}
           <div className="flex-1 overflow-y-auto p-3">
             {movePairs.length === 0 ? (
               <p className="text-sm text-main-light/80 text-center py-8">
@@ -230,7 +218,6 @@ export default function GameReviewView({ gameId }: GameReviewViewProps) {
             )}
           </div>
 
-          {/* Dolny pasek nawigacji po turach (|<  <  >  >|) */}
           <div className="p-4 border-t border-main-dark/60 bg-main-darkest rounded-b-2xl">
             <div className="grid grid-cols-4 gap-2.5">
               <button
