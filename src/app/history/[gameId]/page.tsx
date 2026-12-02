@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { getGameByIdAction } from "@/actions/history";
 import GameReviewView from "@/components/history/GameReviewView";
 
 interface GameReviewPageProps {
@@ -6,5 +8,11 @@ interface GameReviewPageProps {
 
 export default async function GameReviewPage({ params }: GameReviewPageProps) {
   const { gameId } = await params;
-  return <GameReviewView gameId={gameId} />;
+  const game = await getGameByIdAction(gameId);
+
+  if (!game) {
+    redirect("/history");
+  }
+
+  return <GameReviewView game={game} />;
 }
