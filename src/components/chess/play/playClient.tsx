@@ -8,9 +8,7 @@ import PlayerInfoBar from "./playerInfoBar";
 import GameSidebar from "./gameSidebar";
 import { useGamePlayerSide, useGameStatus } from "@/stores/useGameStore";
 
-interface PlayClientProps {
-    username?: string
-}
+interface PlayClientProps {username?: string}
 
 export default function PlayClient({username}: PlayClientProps) {
   const playerSide = useGamePlayerSide();

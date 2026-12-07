@@ -1,5 +1,6 @@
 import { GameResult, GameStatus, MatchType, TimeControlMode } from "@prisma/client";
-import { Color, PieceSymbol, Square } from "chess.js";
+import { Color, Move, PieceSymbol, Square } from "chess.js";
+import { BoardPiece } from "../chess";
 
 export type CurrentMoveTurn = "w" | "b"
 export type PromotionPiece = "q" | "r" | "b" | "n";
@@ -20,6 +21,10 @@ export type GameStore = {
     turn: CurrentMoveTurn;
     whiteTimeMs: number;
     blackTimeMs: number;
+    pieces: BoardPiece[];
+    lastMove: Move | null;
+    lastMovePieceIds: string[];
+    moveVersion: number;
 
     actions: {
         initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; 
