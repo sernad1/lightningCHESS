@@ -254,22 +254,10 @@ const fragmentShader = `
     }
 `;
 
-export function useEnvironmentTexture(
-    config: EnvironmentConfig,
-    height: number
-) {
+export function useEnvironmentTexture(config: EnvironmentConfig, height: number){
     const { gl } = useThree();
-
-    const noiseTypes = {
-        Perlin: 0,
-        Value: 1,
-        Voronoi: 2,
-    } as const;
-
-    const patternTypes = {
-        Noise: 0,
-        Marble: 1,
-    } as const;
+    const noiseTypes = {Perlin: 0, Value: 1, Voronoi: 2} as const;
+    const patternTypes = {Noise: 0, Marble: 1} as const;
 
     return useMemo(() => {
         const renderTarget = new THREE.WebGLRenderTarget(

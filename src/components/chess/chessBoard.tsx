@@ -6,9 +6,7 @@ import { useSquareClick } from "@/hooks/useSquareClick";
 import ChessBoard2D from "./chessBoard2D";
 import ChessBoard3D from "./chessBoard3D";
 
-interface ChessBoardProps {
-  boardFlipped: boolean;
-}
+interface ChessBoardProps { boardFlipped: boolean}
 
 export default function ChessBoard({boardFlipped}: ChessBoardProps) {
   const viewMode = usePreferredViewMode();

@@ -18,7 +18,7 @@ interface ChessBoardModelProps {
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
-export function ChessBoardModel({ coords, scale = 1, possibleMoves, onSquareClick }: ChessBoardModelProps) {
+export function ChessBoardModel({ coords, scale = 1, possibleMoves, onSquareClick }: ChessBoardModelProps){
   const groupRef = useRef<THREE.Group>(null);
   const { invalidate } = useThree();
   const gltf = useLoader(GLTFLoader, BOARD_MODEL);
@@ -54,7 +54,7 @@ export function ChessBoardModel({ coords, scale = 1, possibleMoves, onSquareClic
     const fileIdx = Math.floor(uv.x * 8);
     const rankIdx = Math.floor(uv.y * 8);
 
-    if(fileIdx >= 0 && fileIdx < 8 && rankIdx >= 0 && rankIdx < 8) {
+    if(fileIdx >= 0 && fileIdx < 8 && rankIdx >= 0 && rankIdx < 8){
       const file = FILES[fileIdx];
       const rank = RANKS[rankIdx];
       onSquareClick?.(`${file}${rank}`);

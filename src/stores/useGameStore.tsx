@@ -2,12 +2,14 @@ import { create } from "zustand";
 import { Chess } from "chess.js";
 import { GameStore } from "@/types/zustand/game";
 import { getGameOverStatus } from "@/lib/services/gameover";
+import { initializeBoardPieces, applyMoveToPieces } from "@/lib/utils";
 
 const chess = new Chess();
 
 export const useGameStore = create<GameStore>()((set, get) => ({
   id: null, matchType: "ONLINE", timeControlMode: "RAPID", playerSide: "w", status: "WAITING", result: null, endingReason: "",
-  fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, blackTimeMs: 600000,
+  fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, blackTimeMs: 600000, pieces: initializeBoardPieces(chess),
+  lastMove: null, lastMovePieceIds: [], moveVersion: 0,
 
   actions: {
     initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", timeMs = 600000, fen, playerSide = get().playerSide}) => {
@@ -16,20 +18,35 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       else chess.reset();
 
       set({ id, matchType, timeControlMode, playerSide, status: "IN_PROGRESS", result: null, endingReason: "", fen: chess.fen(), pgn: chess.pgn(),
-        turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs});
+        turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs, pieces: initializeBoardPieces(chess), lastMove: null,
+        lastMovePieceIds: [], moveVersion: 0,});
     },
 
     makeMove: (from, to, promotion = "q") => {
-      
       if (get().status !== "IN_PROGRESS") return false;
 
       try {
         const move = chess.move({ from, to, promotion });
         if (!move) return false;
 
+        const currentPieces = get().pieces;
+        const movingPiece = currentPieces.find((piece) => piece.square === move.from);
+        const animatedIds = movingPiece ? [movingPiece.id] : [];
+
+        if (move.flags.includes("k") || move.flags.includes("q")) {
+          const rank = move.color === "w" ? "1" : "8";
+          const isKingSide = move.flags.includes("k");
+          const rookSquare = `${isKingSide ? "h" : "a"}${rank}`;
+          const rook = currentPieces.find((piece) => piece.square === rookSquare);
+
+          if (rook) animatedIds.push(rook.id);
+        }
+
+        const nextPieces = applyMoveToPieces(currentPieces, move);
         const {isOver, result:gameResult, reason} = getGameOverStatus(chess);
 
-        set({ fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), status: isOver ? "COMPLETED" : "IN_PROGRESS", result: gameResult ?? null, endingReason: reason ?? ""});
+        set({ fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), status: isOver ? "COMPLETED" : "IN_PROGRESS", result: gameResult ?? null, 
+          endingReason: reason ?? "", pieces: nextPieces, lastMove: move, lastMovePieceIds: animatedIds, moveVersion: get().moveVersion + 1,});
 
         return true;
       } 
@@ -44,7 +61,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     endGame: (result, status = "COMPLETED", endingReason = "" ) => set({ status, result, endingReason }),
     resetGame: () => {
       chess.reset();
-      set({ id: null, status: "WAITING", result: null, endingReason: "", fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, blackTimeMs: 600000});
+      set({ id: null, status: "WAITING", result: null, endingReason: "", fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000, 
+        blackTimeMs: 600000, pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [], moveVersion: 0});
     },
   },
 }));
@@ -61,4 +79,8 @@ export const useGameFen = () => useGameStore((state) => state.fen);
 export const useGameMoveTurn = () => useGameStore((state) => state.turn);
 export const useGameWhiteTime = () => useGameStore((state) => state.whiteTimeMs);
 export const useGameBlackTime = () => useGameStore((state) => state.blackTimeMs);
+export const useGamePieces = () => useGameStore((state) => state.pieces);
+export const useLastMove = () => useGameStore((state) => state.lastMove);
+export const useLastMovePieceIds = () => useGameStore((state) => state.lastMovePieceIds);
+export const useMoveVersion = () => useGameStore((state) => state.moveVersion);
 export const useGameStoreActions = () => useGameStore((state) => state.actions);
