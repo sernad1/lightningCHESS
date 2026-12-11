@@ -1,14 +1,11 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { Move, Square } from "chess.js";
 import { useCustomPieces } from "@/hooks/useCustomPieces";
 import { Chessboard } from "react-chessboard";
 import { useGameFen, useGameStoreActions } from "@/stores/useGameStore";
-import {
-  usePreferredBoardTheme,
-  usePreferredPieceTheme,
-} from "@/stores/usePreferencesStore";
+import { usePreferredBoardTheme, usePreferredPieceTheme} from "@/stores/usePreferencesStore";
 
 interface ChessBoard2DProps {
   isBoardFlipped: boolean;
@@ -16,24 +13,16 @@ interface ChessBoard2DProps {
   possibleMoves?: Move[];
   onSquareClick?: (square: Square) => void;
 }
-
-export default function ChessBoard2D({
-  isBoardFlipped,
-  selectedSquare,
-  possibleMoves = [],
-  onSquareClick,
-}: ChessBoard2DProps) {
+function ChessBoard2D({isBoardFlipped, selectedSquare, possibleMoves = [], onSquareClick}: ChessBoard2DProps) {
   const fen = useGameFen();
   const { makeMove } = useGameStoreActions();
   const boardTheme = usePreferredBoardTheme();
   const pieceTheme = usePreferredPieceTheme();
   const customPieces = useCustomPieces(pieceTheme);
-
   const squareStyles = useMemo(() => {
     const styles: Record<string, React.CSSProperties> = {};
 
-    if (selectedSquare)
-      styles[selectedSquare] = { backgroundColor: "rgba(255, 255, 0, 0.4)" };
+    if (selectedSquare) styles[selectedSquare] = { backgroundColor: "rgba(255, 255, 0, 0.4)" };
 
     possibleMoves.forEach((move) => {
       styles[move.to] = {
@@ -48,30 +37,24 @@ export default function ChessBoard2D({
 
   return (
     <div className="w-full flex items-center justify-center">
-      <div
-        className="w-full max-w-[min(100%,calc(100dvh-14rem))] md:max-w-[min(100%,calc(100dvh-8rem))] aspect-square rounded-md sm:rounded-lg shadow-2xl overflow-hidden border-4 sm:border-8 touch-none"
-        style={{ borderColor: boardTheme.boardFrame }}
-      >
+      <div className="w-full max-w-[min(100%,calc(100dvh-14rem))] md:max-w-[min(100%,calc(100dvh-8rem))] aspect-square rounded-md sm:rounded-lg shadow-2xl overflow-hidden border-4 sm:border-8 touch-none"
+        style={{ borderColor: boardTheme.boardFrame }}>
         <Chessboard
-          options={{
-            position: fen,
-            pieces: customPieces,
-            boardOrientation: isBoardFlipped ? "black" : "white",
-            lightSquareStyle: { backgroundColor: boardTheme.lightSquare },
-            darkSquareStyle: { backgroundColor: boardTheme.darkSquare },
+          options={{position: fen, pieces: customPieces, boardOrientation: isBoardFlipped ? "black" : "white",
+            lightSquareStyle: { backgroundColor: boardTheme.lightSquare }, darkSquareStyle: { backgroundColor: boardTheme.darkSquare },
             squareStyles: squareStyles,
 
             onPieceDrop: ({ sourceSquare, targetSquare }) => {
               if (!targetSquare || sourceSquare === targetSquare) return false;
-              return makeMove(sourceSquare, targetSquare, "q");
+              return makeMove(sourceSquare, targetSquare);
             },
 
-            onSquareClick: ({ square }) => {
-              onSquareClick?.(square as Square);
-            },
+            onSquareClick: ({ square }) => { onSquareClick?.(square as Square)},
           }}
         />
       </div>
     </div>
   );
 }
+
+export default memo(ChessBoard2D);
