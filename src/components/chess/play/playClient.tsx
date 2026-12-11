@@ -48,8 +48,7 @@ export default function PlayClient({username}: PlayClientProps) {
   // }, [status, turn, whiteTimeMs, blackTimeMs, setClocks, endGame]);
 
   return (
-    <div className="min-h-full w-full bg-main-darkest text-main-white flex flex-col lg:flex-row items-center xl:items-stretch justify-center gap-6 p-4 sm:p-6 pb-20 md:pb-6">
-      {isGameOver && <GameOverModal />}
+    <div className="min-h-full w-full bg-main-darkest text-main-white flex flex-col lg:flex-row items-center justify-center gap-6 p-4 sm:p-6 pb-20 md:pb-6">      {isGameOver && <GameOverModal />}
 
       <div className="flex flex-col justify-center items-center w-full max-w-[min(100%,540px)] xl:max-w-[min(100%,calc(100dvh-15rem))] gap-2.5">
         <PlayerInfoBar side={topSide} username={topSide === playerSide ? username : undefined}/>

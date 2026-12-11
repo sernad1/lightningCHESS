@@ -12,10 +12,10 @@ export default function MoveHistory() {
         }) : [];
 
   return (
-    <div className="flex-1 flex flex-col p-4 sm:p-5 min-h-[180px] lg:min-h-0">
+    <div className="flex-1 min-h-0 flex flex-col p-4 sm:p-5">
       <span className="text-xs font-semibold uppercase tracking-wider text-main-light/80 mb-2.5">Historia ruchów</span>
 
-      <div className="flex-1 w-full rounded-xl bg-main-darkest/70 text-sm font-mono text-main-white overflow-y-auto">
+      <div className="flex-1 min-h-0 max-h-60 lg:max-h-none w-full rounded-xl bg-main-darkest/70 text-sm font-mono text-main-white overflow-y-auto">
         {movePairs.length > 0 ? (
           <div className="divide-y divide-main-dark/40">
             {movePairs.map((m) => (
