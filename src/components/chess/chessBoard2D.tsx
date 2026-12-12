@@ -12,8 +12,9 @@ interface ChessBoard2DProps {
   selectedSquare?: Square | null;
   possibleMoves?: Move[];
   onSquareClick?: (square: Square) => void;
+  disabled?: boolean;
 }
-function ChessBoard2D({isBoardFlipped, selectedSquare, possibleMoves = [], onSquareClick}: ChessBoard2DProps) {
+function ChessBoard2D({isBoardFlipped, selectedSquare, possibleMoves = [], onSquareClick, disabled}: ChessBoard2DProps) {
   const fen = useGameFen();
   const { makeMove } = useGameStoreActions();
   const boardTheme = usePreferredBoardTheme();
@@ -45,7 +46,7 @@ function ChessBoard2D({isBoardFlipped, selectedSquare, possibleMoves = [], onSqu
             squareStyles: squareStyles,
 
             onPieceDrop: ({ sourceSquare, targetSquare }) => {
-              if (!targetSquare || sourceSquare === targetSquare) return false;
+              if (disabled || !targetSquare || sourceSquare === targetSquare) return false;
               return makeMove(sourceSquare, targetSquare);
             },
 

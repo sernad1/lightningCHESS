@@ -7,6 +7,7 @@ export type PromotionPiece = "q" | "r" | "b" | "n";
 export type FENPiece = { square: Square; type: PieceSymbol; color: Color } 
 export type GameOverStatus = { isOver: boolean; result?: GameResult; reason?: string };
 export type PendingPromotion = { from: Square; to: Square; color: Color;}
+export type BotMove = {from: Square; to: Square; promotion?: PromotionPiece}
 
 export type GameStore = {
     id: string | null;

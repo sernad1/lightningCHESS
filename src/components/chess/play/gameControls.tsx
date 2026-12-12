@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useGameMoveTurn, useGameStatus, useGameStoreActions} from "@/stores/useGameStore";
+import { useGameMatchType, useGameMoveTurn, useGamePlayerSide, useGameStatus, useGameStoreActions} from "@/stores/useGameStore";
 import { usePreferencesActions, usePreferredViewMode} from "@/stores/usePreferencesStore";
 import QuickThemeCustomizer from "@/components/settings/QuickThemeCustomizer";
 
@@ -13,13 +13,15 @@ export default function GameControls({ onFlipBoard }: GameControlsProps) {
   const status = useGameStatus();
   const turn = useGameMoveTurn();
   const { resetGame, endGame } = useGameStoreActions();
+  const matchType = useGameMatchType();
+  const playerSide = useGamePlayerSide();
   const viewMode = usePreferredViewMode();
   const { setViewMode } = usePreferencesActions();
   const isGameOver = status === "COMPLETED";
   const handleResign = () => {
     if (isGameOver) return;
-
-    endGame(turn === "w" ? "BLACK_WIN" : "WHITE_WIN", "COMPLETED", turn === "w" ? "Białe poddały partię" : "Czarne poddały partię");
+    const resigningSide = matchType === "VS_AI" ? playerSide : turn;
+    endGame(resigningSide === "w" ? "BLACK_WIN" : "WHITE_WIN", "COMPLETED", resigningSide === "w" ? "Białe poddały partię" : "Czarne poddały partię");
   };
 
   return (
