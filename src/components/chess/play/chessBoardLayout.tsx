@@ -1,3 +1,5 @@
+"use client"
+
 import { Color } from "chess.js";
 import ChessBoard from "../chessBoard";
 import GameSidebar from "./gameSidebar";
@@ -7,7 +9,7 @@ import { useGamePlayerSide } from "@/stores/useGameStore";
 import GameOverModal from "../gameOverModal";
 
 interface ChessBoardLayoutProps {
-    username: string;
+    username?: string;
     isGameOver: boolean;
 }
 
@@ -17,6 +19,7 @@ export default function ChessBoardLayout({username, isGameOver}: ChessBoardLayou
     const topSide: Color = isBoardFlipped ? "w" : "b";
     const bottomSide: Color = isBoardFlipped ? "b" : "w";
     const handleBoardSideToggle = () => setIsBoardFlipped((prev) => !prev);
+
 
     return (
         <div className="min-h-full w-full bg-main-darkest text-main-white flex flex-col lg:flex-row items-center justify-center gap-6 p-4 sm:p-6 pb-20 md:pb-6">      

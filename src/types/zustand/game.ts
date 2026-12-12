@@ -26,6 +26,7 @@ export type GameStore = {
     lastMovePieceIds: string[];
     moveVersion: number;
     pendingPromotion: PendingPromotion | null;
+    hasHydrated: boolean;
 
     actions: {
         initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; 
@@ -36,6 +37,7 @@ export type GameStore = {
         setClocks: (whiteMs: number, blackMs: number) => void
         confirmPromotion: (piece: PromotionPiece) => void;
         cancelPromotion: () => void;
+        syncAfterHydration: () => void;
         endGame: (result: GameResult, status?: GameStatus, endingReason?: string) => void
         resetGame: () => void
     }
