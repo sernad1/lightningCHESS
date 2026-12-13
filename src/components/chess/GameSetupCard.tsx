@@ -1,26 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { useGameMatchType, useGameStoreActions, useGameTimeControlMode} from "@/stores/useGameStore";
-import { TimeControlMode } from "@prisma/client";
+import { useGameAIDifficulty, useGameMatchType, useGameStoreActions, useGameTimeControlMode} from "@/stores/useGameStore";
 import { usePreferencesActions, usePreferredSide} from "@/stores/usePreferencesStore";
 import { resolveStartingSide } from "@/lib/services/resolveStartingColor";
 import { STARTING_TIME_MS } from "@/lib/constants";
+import { AI_DIFFICULTIES, TIME_MODES } from "@/lib/ai/constants";
 
-const TIME_MODES: { id: TimeControlMode; label: string; time: string }[] = [
-  { id: "BULLET", label: "Bullet", time: "1 min" },
-  { id: "BLITZ", label: "Blitz", time: "3 min" },
-  { id: "RAPID", label: "Rapid", time: "10 min" },
-];
 
 
 export function GameSetupCard() {
   const preferredSide = usePreferredSide();
   const timeControlMode = useGameTimeControlMode();
   const matchType = useGameMatchType();
-  const { initGame, setMatchType, setTimeControlMode } = useGameStoreActions();
+  const aiDifficulty = useGameAIDifficulty();
+  const { initGame, setMatchType, setTimeControlMode, setAiDifficulty } = useGameStoreActions();
   const { setPreferedSide } = usePreferencesActions();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +23,7 @@ export function GameSetupCard() {
   const handleStartGame = () => {
     setIsLoading(true);
     const playerSide = resolveStartingSide(preferredSide);
-    initGame({ id: `local-${Date.now()}`, matchType, timeControlMode: timeControlMode, timeMs: STARTING_TIME_MS[timeControlMode], playerSide});
+    initGame({ id: `local-${Date.now()}`, matchType, timeControlMode, aiDifficulty, timeMs: STARTING_TIME_MS[timeControlMode], playerSide});
   };
 
   return (
@@ -39,34 +34,50 @@ export function GameSetupCard() {
           <button type="button" onClick={() => setMatchType("ONLINE")}
             className={`py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
               matchType === "ONLINE" ? "bg-main-accent text-main-darkest shadow-sm" : "text-main-light hover:text-main-white"}`}>
-            Gra Online
+            Online
           </button>
           <button type="button" onClick={() => setMatchType("VS_AI")}
             className={`py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
               matchType === "VS_AI" ? "bg-main-accent text-main-darkest shadow-sm" : "text-main-light hover:text-main-white"}`}>
-            Przeciwko botowi
+            Bot
           </button>
         </div>
       </div>
 
       <div className="space-y-2.5">
         <span className="block text-xs font-semibold uppercase tracking-wider text-main-light/70">Czas gry</span>
-        <div className="grid grid-cols-3 gap-3">
-          {TIME_MODES.map((mode) => {
-            const isActive = timeControlMode === mode.id;
-            return (
-              <button key={mode.id} type="button" onClick={() => setTimeControlMode(mode.id)}
-                className={`py-4 px-3 rounded-2xl transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
-                  isActive ? "bg-main-dark text-main-white ring-2 ring-main-accent"
-                    : "bg-main-dark/35 text-main-light hover:bg-main-dark/60 hover:text-main-white"}`}>
-                <span className="font-bold text-base">{mode.label}</span>
-                <span className={`text-xs mt-0.5 ${isActive ? "text-main-accent font-medium" : "text-main-light/70"}`}>
-                  {mode.time}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+          {matchType === "ONLINE" ? (
+            <div className="grid grid-cols-3 gap-3">
+              {TIME_MODES.map((mode) => {
+                const isActive = timeControlMode === mode.id;
+                return (
+                  <button key={mode.id} type="button" onClick={() => setTimeControlMode(mode.id)}
+                    className={`py-4 px-3 rounded-2xl transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
+                      isActive ? "bg-main-dark text-main-white ring-2 ring-main-accent"
+                        : "bg-main-dark/35 text-main-light hover:bg-main-dark/60 hover:text-main-white"}`}>
+                    <span className="font-bold text-base">{mode.label}</span>
+                    <span className={`text-xs mt-0.5 ${isActive ? "text-main-accent font-medium" : "text-main-light/70"}`}>
+                      {mode.time}
+                    </span>
+                  </button>
+                );
+            })}
+          </div>
+          ): (
+            <div className="grid grid-cols-3 gap-3">
+              {AI_DIFFICULTIES.map((difficulty) => {
+                const isActive = aiDifficulty === difficulty.value;
+                return (
+                  <button key={difficulty.value} type="button" onClick={()=> setAiDifficulty(difficulty.value)}
+                    className={`py-4 px-3 rounded-2xl transition-all duration-200 cursor-pointer flex flex-col items-center justify-center ${
+                      isActive ? "bg-main-dark text-main-white ring-2 ring-main-accent"
+                        : "bg-main-dark/35 text-main-light hover:bg-main-dark/60 hover:text-main-white"}`}>
+                    <span className="font-bold text-base">{difficulty.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
       </div>
 
       <div className="space-y-2.5">

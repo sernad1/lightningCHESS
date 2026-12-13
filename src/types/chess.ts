@@ -6,3 +6,9 @@ export interface BoardPiece {
   type: PieceSymbol;
   square: Square;
 }
+
+export type AIDifficulty = "EASY" | "MEDIUM" | "HARD";
+export interface AIDifficultyConfig {
+    depth: number;
+    noise: number;
+}

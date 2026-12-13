@@ -12,7 +12,7 @@ export function getRandomBotMove(fen: string): BotMove | null {
 
     if(legalMoves.length === 0) return null;
 
-    const chosenMove = legalMoves[Math.floor(Math.random() * (legalMoves.length - 1) + 1 )];
+   const chosenMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
 
     return {from: chosenMove.from, to: chosenMove.to, promotion: chosenMove.promotion as PromotionPiece | undefined}
 

@@ -1,6 +1,6 @@
 import { GameResult, GameStatus, MatchType, TimeControlMode } from "@prisma/client";
 import { Color, Move, PieceSymbol, Square } from "chess.js";
-import { BoardPiece } from "../chess";
+import { AIDifficulty, BoardPiece } from "../chess";
 
 export type CurrentMoveTurn = "w" | "b"
 export type PromotionPiece = "q" | "r" | "b" | "n";
@@ -28,14 +28,16 @@ export type GameStore = {
     moveVersion: number;
     pendingPromotion: PendingPromotion | null;
     hasHydrated: boolean;
+    aiDifficulty: AIDifficulty;
 
     actions: {
-        initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; 
+        initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; aiDifficulty?: AIDifficulty;
             timeMs?: number; fen?: string; playerSide?: Color}) => void;
         makeMove: (from: string, to: string, promotion?: PromotionPiece) => boolean
-        setMatchType: (matchType: MatchType) => void
-        setTimeControlMode: (timeControlMode: TimeControlMode) => void
-        setClocks: (whiteMs: number, blackMs: number) => void
+        setMatchType: (matchType: MatchType) => void;
+        setTimeControlMode: (timeControlMode: TimeControlMode) => void;
+        setClocks: (whiteMs: number, blackMs: number) => void;
+        setAiDifficulty: (aiDifficulty: AIDifficulty) => void;
         confirmPromotion: (piece: PromotionPiece) => void;
         cancelPromotion: () => void;
         syncAfterHydration: () => void;

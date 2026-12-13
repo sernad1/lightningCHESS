@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useGameFen, useGameMatchType, useGameMoveTurn, useGamePlayerSide, useGameStatus, useGameStoreActions} from "@/stores/useGameStore";
-import { getRandomBotMove } from "@/lib/services/getRandomBotMove";
+import { useGameAIDifficulty, useGameFen, useGameMatchType, useGameMoveTurn, useGamePlayerSide, useGameStatus, useGameStoreActions} from "@/stores/useGameStore";
+import { getBestMove } from "@/lib/ai/getBestMove";
 
 const BOT_DELAY_MS = 400;
 
@@ -10,6 +10,7 @@ export function useChessBot() {
   const turn = useGameMoveTurn();
   const playerSide = useGamePlayerSide();
   const fen = useGameFen();
+  const aiDifficulty = useGameAIDifficulty();
   const { makeMove } = useGameStoreActions();
   const isBotTurn = matchType === "VS_AI" && status === "IN_PROGRESS" && turn !== playerSide;
 
@@ -17,7 +18,7 @@ export function useChessBot() {
     if (!isBotTurn) return;
 
     const timer = setTimeout(() => {
-      const move = getRandomBotMove(fen);
+      const move = getBestMove(fen, aiDifficulty);
       if (move) makeMove(move.from, move.to, move.promotion);
     }, BOT_DELAY_MS);
 

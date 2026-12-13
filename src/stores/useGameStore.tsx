@@ -44,15 +44,16 @@ export const useGameStore = create<GameStore>()(
       return { id: null, matchType: "ONLINE", timeControlMode: "RAPID", playerSide: "w", status: "WAITING",
         result: null, endingReason: "", fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000,
         blackTimeMs: 600000, pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [],
-        moveVersion: 0, pendingPromotion: null, hasHydrated: false,
+        moveVersion: 0, pendingPromotion: null, hasHydrated: false, aiDifficulty: "EASY",
 
         actions: {
-          initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", timeMs = 600000, fen, playerSide = get().playerSide}) => {
+          initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", aiDifficulty = get().aiDifficulty, 
+            timeMs = 600000, fen, playerSide = get().playerSide}) => {
             if (fen) chess.load(fen);
             else chess.reset();
 
-            set({ id, matchType, timeControlMode, playerSide, status: "IN_PROGRESS", result: null, endingReason: "",
-              fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs,
+            set({ id, matchType, timeControlMode, aiDifficulty, playerSide, status: "IN_PROGRESS", result: null, endingReason: "",
+              fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs, 
               pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [], moveVersion: 0, pendingPromotion: null});
           },
 
@@ -83,6 +84,7 @@ export const useGameStore = create<GameStore>()(
           setMatchType: (matchType) => set({ matchType }),
           setTimeControlMode: (timeControlMode) => set({ timeControlMode }),
           setClocks: (whiteTimeMs, blackTimeMs) => set({ whiteTimeMs, blackTimeMs }),
+          setAiDifficulty: (aiDifficulty) => set({aiDifficulty}),
           endGame: (result, status = "COMPLETED", endingReason = "") => set({ status, result, endingReason, pendingPromotion: null }),
           resetGame: () => {
             chess.reset();
@@ -122,7 +124,7 @@ export const useGameStore = create<GameStore>()(
       partialize: (state) => ({
         id: state.id, matchType: state.matchType, timeControlMode: state.timeControlMode, playerSide: state.playerSide,
         status: state.status, result: state.result, endingReason: state.endingReason, fen: state.fen, pgn: state.pgn,
-        turn: state.turn, whiteTimeMs: state.whiteTimeMs, blackTimeMs: state.blackTimeMs, lastMove: state.lastMove,
+        turn: state.turn, whiteTimeMs: state.whiteTimeMs, blackTimeMs: state.blackTimeMs, lastMove: state.lastMove, aiDifficulty: state.aiDifficulty
       }),
       onRehydrateStorage: () => (state, error) => {
         if (error || !state) {
@@ -141,6 +143,7 @@ export const useGameTimeControlMode = () => useGameStore((state) => state.timeCo
 export const useGamePlayerSide = () => useGameStore((state) => state.playerSide);
 export const useGameStatus = () => useGameStore((state) => state.status);
 export const useGameResult = () => useGameStore((state) => state.result);
+export const useGameAIDifficulty = () => useGameStore((state) => state.aiDifficulty);
 export const useGameEndingReason = () => useGameStore((state) => state.endingReason);
 export const useGamePgn = () => useGameStore((state) => state.pgn);
 export const useGameFen = () => useGameStore((state) => state.fen);
