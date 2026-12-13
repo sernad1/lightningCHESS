@@ -1,4 +1,5 @@
 import { PieceSymbol, Square } from "chess.js";
+import { BotMove } from "./zustand/game";
 
 export interface BoardPiece {
   id: string;
@@ -11,4 +12,15 @@ export type AIDifficulty = "EASY" | "MEDIUM" | "HARD";
 export interface AIDifficultyConfig {
     depth: number;
     noise: number;
+}
+
+export interface BotWorkerRequest {
+  requestId: number;
+  fen: string;
+  aiDifficulty: AIDifficulty;
+}
+
+export interface BotWorkerResponse {
+  requestId: number;
+  move: BotMove | null;
 }
