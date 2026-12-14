@@ -3,8 +3,8 @@ import { DefaultSession} from "next-auth";
 declare module "next-auth" {
   interface User  {
     username: string | null;
-    boardTheme: string;
-    pieceTheme: string;
+    boardTheme: Prisma.JsonValue;
+    pieceTheme: Prisma.JsonValue;
     isPremium: boolean;
   }
 
@@ -12,8 +12,8 @@ declare module "next-auth" {
     user: {
       id: string;
       username: string | null;
-      boardTheme: string;
-      pieceTheme: string;
+      boardTheme: Prisma.JsonValue;
+      pieceTheme: Prisma.JsonValue;
       isPremium: boolean;
     } & DefaultSession["user"];
   }

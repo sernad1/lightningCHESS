@@ -8,6 +8,23 @@ export type FENPiece = { square: Square; type: PieceSymbol; color: Color }
 export type GameOverStatus = { isOver: boolean; result?: GameResult; reason?: string };
 export type PendingPromotion = { from: Square; to: Square; color: Color;}
 export type BotMove = {from: Square; to: Square; promotion?: PromotionPiece}
+export interface SaveGameInput {
+  id: string;
+  matchType: MatchType;
+  timeControlMode: TimeControlMode;
+  playerSide: Color;
+  result: GameResult;
+  pgn: string;
+  fen: string;
+  whiteTimeMs: number;
+  blackTimeMs: number;
+}
+
+export interface SaveGameResponse {
+  ok: boolean;
+  alreadySaved?: boolean;
+  error?: string;
+}
 
 export type GameStore = {
     id: string | null;
@@ -29,6 +46,7 @@ export type GameStore = {
     pendingPromotion: PendingPromotion | null;
     hasHydrated: boolean;
     aiDifficulty: AIDifficulty;
+    isSaved: boolean;
 
     actions: {
         initGame: (params: { id: string; matchType?: MatchType; timeControlMode?: TimeControlMode; aiDifficulty?: AIDifficulty;
@@ -40,6 +58,7 @@ export type GameStore = {
         setAiDifficulty: (aiDifficulty: AIDifficulty) => void;
         confirmPromotion: (piece: PromotionPiece) => void;
         cancelPromotion: () => void;
+        markAsSaved: () => void;
         syncAfterHydration: () => void;
         endGame: (result: GameResult, status?: GameStatus, endingReason?: string) => void
         resetGame: () => void

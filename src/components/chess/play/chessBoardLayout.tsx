@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useGamePlayerSide } from "@/stores/useGameStore";
 import GameOverModal from "../gameOverModal";
 import { useChessBot } from "@/hooks/useChessBot";
+import { useSaveGame } from "@/hooks/useSaveGame";
 
 interface ChessBoardLayoutProps {
     username?: string;
@@ -16,6 +17,7 @@ interface ChessBoardLayoutProps {
 
 export default function ChessBoardLayout({username, isGameOver}: ChessBoardLayoutProps){
     useChessBot();
+    useSaveGame();
     const playerSide = useGamePlayerSide();
     const [isBoardFlipped, setIsBoardFlipped] = useState(playerSide === "b");
     const topSide: Color = isBoardFlipped ? "w" : "b";

@@ -19,10 +19,7 @@ export function useChessBot() {
   const isBotTurn = matchType === "VS_AI" && status === "IN_PROGRESS" && turn !== playerSide;
 
   useEffect(() => {
-    const worker = new Worker(
-      new URL("../lib/ai/bot.worker.ts", import.meta.url),
-      { type: "module" }
-    );
+    const worker = new Worker(new URL("../lib/ai/bot.worker.ts", import.meta.url), { type: "module" });
     worker.onerror = (err) => console.error("Chess bot worker error:", err);
     workerRef.current = worker;
 

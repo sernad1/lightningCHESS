@@ -44,7 +44,7 @@ export const useGameStore = create<GameStore>()(
       return { id: null, matchType: "ONLINE", timeControlMode: "RAPID", playerSide: "w", status: "WAITING",
         result: null, endingReason: "", fen: chess.fen(), pgn: "", turn: chess.turn(), whiteTimeMs: 600000,
         blackTimeMs: 600000, pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [],
-        moveVersion: 0, pendingPromotion: null, hasHydrated: false, aiDifficulty: "EASY",
+        moveVersion: 0, pendingPromotion: null, hasHydrated: false, aiDifficulty: "EASY", isSaved: false,
 
         actions: {
           initGame: ({ id, matchType = "ONLINE", timeControlMode = "RAPID", aiDifficulty = get().aiDifficulty, 
@@ -53,7 +53,7 @@ export const useGameStore = create<GameStore>()(
             else chess.reset();
 
             set({ id, matchType, timeControlMode, aiDifficulty, playerSide, status: "IN_PROGRESS", result: null, endingReason: "",
-              fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs, 
+              fen: chess.fen(), pgn: chess.pgn(), turn: chess.turn(), whiteTimeMs: timeMs, blackTimeMs: timeMs, isSaved: false,
               pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [], moveVersion: 0, pendingPromotion: null});
           },
 
@@ -90,9 +90,10 @@ export const useGameStore = create<GameStore>()(
             chess.reset();
             set({ id: null, status: "WAITING", result: null, endingReason: "", fen: chess.fen(), pgn: "", turn: chess.turn(),
               whiteTimeMs: 600000, blackTimeMs: 600000, pieces: initializeBoardPieces(chess), lastMove: null, lastMovePieceIds: [],
-              moveVersion: 0, pendingPromotion: null,
+              moveVersion: 0, pendingPromotion: null, isSaved: false,
             });
           },
+          markAsSaved: () => set({isSaved: true}),
           syncAfterHydration: () => {
             const { status, pgn, fen } = get();
 
@@ -122,8 +123,8 @@ export const useGameStore = create<GameStore>()(
     {
       name: "lightning-chess-game", storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        id: state.id, matchType: state.matchType, timeControlMode: state.timeControlMode, playerSide: state.playerSide,
-        status: state.status, result: state.result, endingReason: state.endingReason, fen: state.fen, pgn: state.pgn,
+        id: state.id, matchType: state.matchType, timeControlMode: state.timeControlMode, playerSide: state.playerSide, 
+        status: state.status, result: state.result, endingReason: state.endingReason, fen: state.fen, pgn: state.pgn, isSaved: state.isSaved,
         turn: state.turn, whiteTimeMs: state.whiteTimeMs, blackTimeMs: state.blackTimeMs, lastMove: state.lastMove, aiDifficulty: state.aiDifficulty
       }),
       onRehydrateStorage: () => (state, error) => {
@@ -157,3 +158,4 @@ export const useMoveVersion = () => useGameStore((state) => state.moveVersion);
 export const usePendingPromotion = () => useGameStore((state) => state.pendingPromotion);
 export const useGameHasHydrated = () => useGameStore((state) => state.hasHydrated);
 export const useGameStoreActions = () => useGameStore((state) => state.actions);
+export const useGameIsSaved = () => useGameStore((state) => state.isSaved);
