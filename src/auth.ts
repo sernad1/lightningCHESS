@@ -5,6 +5,7 @@ import GitHub from "next-auth/providers/github";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { loginSchema } from "@/lib/validators/auth";
+import { Prisma } from "@prisma/client";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "fallback-secret-12345",
@@ -80,6 +81,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
 
         user.id = newUser.id;
+        user.username = newUser.username;
         user.boardTheme = newUser.boardTheme;
         user.pieceTheme = newUser.pieceTheme;
         user.isPremium = newUser.isPremium;
@@ -101,8 +103,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = token.id as string;
         session.user.username = token.username as string;
-        session.user.boardTheme = token.boardTheme as string;
-        session.user.pieceTheme = token.pieceTheme as string;
+        session.user.boardTheme = token.boardTheme as Prisma.JsonValue;
+        session.user.pieceTheme = token.pieceTheme as Prisma.JsonValue;
         session.user.isPremium = token.isPremium as boolean;
       }
       return session;

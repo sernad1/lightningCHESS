@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { memo, Suspense, useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Move, Square } from "chess.js";
 
@@ -16,6 +16,7 @@ import { EnvironmentConfig } from "@/types/envTextureConfig";
 import { EnvironmentSetup } from "./scene/environmentSetup";
 
 interface ChessBoard3DProps {
+  isActive: boolean
   viewFromOpposite?: boolean;
   possibleMoves: Move[];
   onSquareClick?: (square: Square) => void;
@@ -86,7 +87,7 @@ const envTexturePreset = {
   },
 } satisfies Record<string, EnvironmentConfig>;
 
-export default function ChessBoard3D({viewFromOpposite = false, possibleMoves, onSquareClick}: ChessBoard3DProps){
+function ChessBoard3D({isActive, viewFromOpposite = false, possibleMoves, onSquareClick}: ChessBoard3DProps){
   const pieces = useGamePieces();
   const lastMovePieceIds = useLastMovePieceIds();
   const moveVersion = useMoveVersion();
@@ -95,54 +96,26 @@ export default function ChessBoard3D({viewFromOpposite = false, possibleMoves, o
   return (
     <div className="w-full h-full border border-border rounded-lg flex items-center justify-center bg-slate-950 text-slate-200">
       <Suspense fallback={null}>
-        <Canvas
-          shadows
-          dpr={[1, 1.5]}
-          camera={{
-            position: viewFromOpposite ? [0, 16, -6] : [0, 16, 6],
-            fov: 40,
-          }}
-          frameloop="demand"
-        >
+        <Canvas shadows dpr={[1, 1.5]} camera={{ position: viewFromOpposite ? [0, 16, -6] : [0, 16, 6], fov: 40}}
+          frameloop={isActive ? "demand" : "never"}>
           <CameraController viewFromOpposite={viewFromOpposite}/>
           <EnvironmentSetup config={envTexturePreset.alien} height={512}/>
 
-          <directionalLight
-            castShadow
-            shadow-mapSize-width={1024}
-            shadow-mapSize-height={1024}
-            shadow-camera-left={-6}
-            shadow-camera-right={6}
-            shadow-camera-top={6}
-            shadow-camera-bottom={-6}
-            shadow-camera-near={0.25}
-            shadow-camera-far={25}
-            shadow-bias={-0.0005}
-            shadow-normalBias={0.05}
-            position={[7, 8, 7]}
-            intensity={0.5}
-          />
+          <directionalLight castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-6} shadow-camera-right={6}
+            shadow-camera-top={6} shadow-camera-bottom={-6} shadow-camera-near={0.25} shadow-camera-far={25} shadow-bias={-0.0005}
+            shadow-normalBias={0.05} position={[7, 8, 7]} intensity={0.5}/>
 
-          <ChessBoardModel
-            coords={[0, -0.5, 0]}
-            possibleMoves={possibleMoves}
-            onSquareClick={onSquareClick}
-          />
+          <ChessBoardModel coords={[0, -0.5, 0]} possibleMoves={possibleMoves} onSquareClick={onSquareClick}/>
 
           {pieces.map((piece) => (
-            <ChessPieceModel
-              key={piece.id}
-              modelPath={PIECE_MODELS[piece.type] || ""}
-              coords={getSquareCoords(piece.square)}
-              pieceColor={piece.color === "w" ? whitePrimary : blackPrimary}
-              scale={0.4}
-              animate={lastMovePieceIds.includes(piece.id)}
-              animationKey={moveVersion}
-              onPieceClick={() => onSquareClick?.(piece.square)}
-            />
+            <ChessPieceModel key={piece.id} modelPath={PIECE_MODELS[piece.type] || ""} coords={getSquareCoords(piece.square)}
+              pieceColor={piece.color === "w" ? whitePrimary : blackPrimary} scale={0.4} 
+              animate={lastMovePieceIds.includes(piece.id)} animationKey={moveVersion} onPieceClick={() => onSquareClick?.(piece.square)}/>
           ))}
         </Canvas>
       </Suspense>
     </div>
   );
 }
+
+export default memo(ChessBoard3D);

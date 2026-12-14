@@ -1,5 +1,7 @@
 import { Color } from "chess.js";
-import { useGameBlackTime, useGameMoveTurn, useGameResult, useGameStatus, useGameWhiteTime} from "@/stores/useGameStore";
+import { useGameBlackTime, useGameMoveTurn, useGamePieces, useGameResult, useGameStatus, useGameWhiteTime} from "@/stores/useGameStore";
+import { getMaterialAdvantage } from "@/lib/services/getMaterialAdvantage";
+import { useMemo } from "react";
 
 interface PlayerInfoBarProps {
   side: Color;
@@ -19,11 +21,14 @@ export default function PlayerInfoBar({ side, username }: PlayerInfoBarProps) {
   const turn = useGameMoveTurn();
   const whiteTimeMs = useGameWhiteTime();
   const blackTimeMs = useGameBlackTime();
+  const pieces = useGamePieces();
   const isWhite = side === "w";
   const isGameOver = status === "COMPLETED";
   const isActive = !isGameOver && turn === side;
   const hasWon = isGameOver && result === (isWhite ? "WHITE_WIN" : "BLACK_WIN");
   const timeMs = isWhite ? whiteTimeMs : blackTimeMs;
+  const materialAdvantage = useMemo(() => getMaterialAdvantage(pieces)[side],[side, pieces])
+  
 
   return (
     <div className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl transition-all duration-200 ${
@@ -35,6 +40,11 @@ export default function PlayerInfoBar({ side, username }: PlayerInfoBarProps) {
           {isWhite ? "♔" : "♚"}
         </div>
         <span className="font-semibold text-sm text-main-white">{!username ? isWhite ? "Białe" : "Czarne" : username}</span>
+        {materialAdvantage > 0 && (
+          <span className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded-md bg-main-darkest/70 text-main-light">
+            +{materialAdvantage}
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-2.5">

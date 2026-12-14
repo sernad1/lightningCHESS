@@ -41,7 +41,7 @@ export function useSquareClick({ fen, turn, disabled = false, makeMove}: UseSqua
         return;
       }
 
-      const moved = makeMove(selectedSquare, square, "q");
+      const moved = makeMove(selectedSquare, square);
 
       if(moved) setSelection(null);
       else if(clickedPiece && clickedPiece.color === turn) setSelection({ fen, square });
