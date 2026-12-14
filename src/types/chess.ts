@@ -10,10 +10,13 @@ export interface BoardPiece {
 
 export type AIDifficulty = "EASY" | "MEDIUM" | "HARD";
 export interface AIDifficultyConfig {
-    depth: number;
-    noise: number;
+  depth: number;
+  maxEndgameDepth: number;
+  noise: number;
+  blunderChance: number;
+  quiescenceDepth: number;
+  timeLimitMs: number;
 }
-
 export interface BotWorkerRequest {
   requestId: number;
   fen: string;
