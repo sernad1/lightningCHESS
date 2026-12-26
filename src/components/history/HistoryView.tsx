@@ -1,16 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Bot,
-  Clock,
-  Plus,
-  Minus,
-  Equal,
-  ArrowLeft,
-  Eye,
-  Swords,
-} from "lucide-react";
+import { Bot, Clock, Plus, Minus, Equal, ArrowLeft, Eye, Swords} from "lucide-react";
 import { HistoryGameItem } from "@/actions/history";
 
 interface HistoryViewProps {
@@ -28,26 +19,17 @@ const TIME_LABELS: Record<string, string> = {
 function getOutcomeBadge(game: HistoryGameItem) {
   if (!game.result || game.result === "DRAW") {
     return {
-      whiteScore: "½",
-      blackScore: "½",
-      icon: <Equal className="w-3.5 h-3.5 text-main-darkest stroke-[3]" />,
-      bg: "bg-main-accent",
-      label: "Remis",
-    };
+      whiteScore: "½", blackScore: "½", icon: <Equal className="w-3.5 h-3.5 text-main-darkest stroke-[3]" />,
+      bg: "bg-main-accent", label: "Remis"};
   }
 
-  const userWon =
-    (game.result === "WHITE_WIN" && game.userSide === "w") ||
-    (game.result === "BLACK_WIN" && game.userSide === "b");
+  const userWon = (game.result === "WHITE_WIN" && game.userSide === "w") || (game.result === "BLACK_WIN" && game.userSide === "b");
 
   return {
     whiteScore: game.result === "WHITE_WIN" ? "1" : "0",
     blackScore: game.result === "BLACK_WIN" ? "1" : "0",
-    icon: userWon ? (
-      <Plus className="w-3.5 h-3.5 text-main-darkest stroke-[3]" />
-    ) : (
-      <Minus className="w-3.5 h-3.5 text-main-white stroke-[3]" />
-    ),
+    icon: userWon ? ( <Plus className="w-3.5 h-3.5 text-main-darkest stroke-[3]" />) 
+      : ( <Minus className="w-3.5 h-3.5 text-main-white stroke-[3]" />),
     bg: userWon ? "bg-emerald-400" : "bg-rose-400",
     label: userWon ? "Wygrana" : "Przegrana",
   };
@@ -58,11 +40,8 @@ export default function HistoryView({ games }: HistoryViewProps) {
     <div className="max-w-5xl mx-auto min-h-full space-y-8 text-main-white pb-20 md:pb-10">
       <header className="border-b border-main-dark/60 pb-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <Link
-            href="/"
-            className="p-2.5 rounded-xl bg-main-darkest/80 hover:bg-main-dark/60 border border-main-dark/60 text-main-accent transition-colors"
-            title="Powrót do menu"
-          >
+          <Link href="/" className="p-2.5 rounded-xl bg-main-darkest/80 hover:bg-main-dark/60 border border-main-dark/60 text-main-accent transition-colors"
+            title="Powrót do menu">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>

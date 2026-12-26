@@ -3,11 +3,7 @@
 import { usePathname } from "next/navigation";
 import SidebarWrapper from "./SidebarWrapper";
 
-export default function AppLayoutWrapper({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AppLayoutWrapper({children }: { children: React.ReactNode}) {
   const pathname = usePathname();
 
   if (pathname === "/") {
