@@ -30,11 +30,7 @@ function countMovesFromPgn(pgn: string | null): number {
 }
 
 function formatGameDate(date: Date): string {
-  return new Intl.DateTimeFormat("pl-PL", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", year: "numeric"}).format(date);
 }
 
 export async function getUserGamesAction(): Promise<HistoryGameItem[] | null> {

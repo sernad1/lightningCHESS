@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import AppLayoutWrapper from "@/components/AppLayoutWrapper";
+import { Suspense } from "react";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-geist-sans",
@@ -26,11 +27,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pl">
-      <body
-        className={`${jakarta.className} ${jakarta.variable} ${jetbrainsMono.variable} antialiased bg-main-darkest text-main-white min-h-screen`}
-      >
+      <body className={`${jakarta.className} ${jakarta.variable} ${jetbrainsMono.variable} antialiased bg-main-darkest text-main-white min-h-screen`}>
         <Providers>
-          <AppLayoutWrapper>{children}</AppLayoutWrapper>
+          <Suspense fallback={<div className="h-screen bg-main-darkest" />}>
+            <AppLayoutWrapper>{children}</AppLayoutWrapper>
+          </Suspense>
         </Providers>
       </body>
     </html>
