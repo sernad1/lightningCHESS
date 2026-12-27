@@ -1,0 +1,9 @@
+export type PuzzleDifficultyTier = "EASY" | "MEDIUM" | "HARD";
+export type PuzzleErrorCode = "UNAUTHORIZED" | "PREMIUM_REQUIRED" | "INVALID_INPUT" | "NOT_FOUND" | "SERVER_ERROR";
+export type RawPuzzleDto = { id: number; fen: string; solution: string; difficulty: number }
+export type PuzzleDto = { id: number; fen: string; solution: string[]; difficulty: number; solved: boolean}
+export type PuzzleActionResult<T> = ({ ok: true } & T) | { ok: false; error: PuzzleErrorCode };
+export type PremiumRequirement = { ok: true; userId: string } | { ok: false; error: "UNAUTHORIZED" | "PREMIUM_REQUIRED" }
+export type RandomPuzzleDto = PuzzleActionResult<{ puzzle: PuzzleDto; allSolved: boolean }>
+export type SolvedPuzzleDto = PuzzleActionResult<{ puzzleId: number }>
+export type FetchedPuzzlesDto = PuzzleActionResult<{ puzzles: PuzzleDto[]; solvedCount: number; totalCount: number }>

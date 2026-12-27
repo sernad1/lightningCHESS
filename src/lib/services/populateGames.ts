@@ -33,7 +33,6 @@ export async function populateGames(user1: User, user2: User){
     const now = Date.now();
     const hourMs = 60 * 60 * 1000;
     const realLifeGames: SeedGameInput[] = [
-        // Aronian vs. Moussard (FIDE World Blitz Team Final, London 2025)
         {
             id: "00000000-0000-4000-8000-000000000001",
             whitePlayerId: user1.id,
