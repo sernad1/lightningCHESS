@@ -10,3 +10,9 @@ export interface SeedGameInput {
     pgn: string;
     timeControlMode: TimeControlMode
 }
+
+export interface SeedPuzzle {
+  fen: string;
+  solution: string;
+  difficulty: number;
+}
