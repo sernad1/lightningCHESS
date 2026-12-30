@@ -85,6 +85,21 @@ export const useGameStore = create<GameStore>()(
           setTimeControlMode: (timeControlMode) => set({ timeControlMode }),
           setClocks: (whiteTimeMs, blackTimeMs) => set({ whiteTimeMs, blackTimeMs }),
           setAiDifficulty: (aiDifficulty) => set({aiDifficulty}),
+          tickClock: (deltaMs) => {
+            const { status, turn, whiteTimeMs, blackTimeMs } = get();
+            if (status !== "IN_PROGRESS" || deltaMs <= 0) return;
+
+            const isWhite = turn === "w";
+            const nextTime = Math.max(0, (isWhite ? whiteTimeMs : blackTimeMs) - deltaMs);
+
+            if (nextTime === 0) {
+              set({...(isWhite ? { whiteTimeMs: 0 } : { blackTimeMs: 0 }), status: "COMPLETED",
+                result: isWhite ? "BLACK_WIN" : "WHITE_WIN", endingReason: "Koniec czasu", pendingPromotion: null});
+              return;
+            }
+
+            set(isWhite ? { whiteTimeMs: nextTime } : { blackTimeMs: nextTime });
+          },
           endGame: (result, status = "COMPLETED", endingReason = "") => set({ status, result, endingReason, pendingPromotion: null }),
           resetGame: () => {
             chess.reset();

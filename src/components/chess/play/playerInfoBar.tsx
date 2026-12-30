@@ -1,5 +1,5 @@
 import { Color } from "chess.js";
-import { useGameBlackTime, useGameMoveTurn, useGamePieces, useGameResult, useGameStatus, useGameWhiteTime} from "@/stores/useGameStore";
+import { useGameBlackTime, useGameMatchType, useGameMoveTurn, useGamePieces, useGameResult, useGameStatus, useGameWhiteTime} from "@/stores/useGameStore";
 import { getMaterialAdvantage } from "@/lib/services/getMaterialAdvantage";
 import { useMemo } from "react";
 
@@ -9,7 +9,15 @@ interface PlayerInfoBarProps {
 }
 
 function formatTime(ms: number) {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const clamped = Math.max(0, ms);
+
+  if (clamped < 10_000) {
+    const seconds = Math.floor(clamped / 1000);
+    const tenths = Math.floor((clamped % 1000) / 100);
+    return `0:${seconds.toString().padStart(2, "0")}.${tenths}`;
+  }
+
+  const totalSeconds = Math.ceil(clamped / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
@@ -22,12 +30,14 @@ export default function PlayerInfoBar({ side, username }: PlayerInfoBarProps) {
   const whiteTimeMs = useGameWhiteTime();
   const blackTimeMs = useGameBlackTime();
   const pieces = useGamePieces();
+  const matchType = useGameMatchType();
   const isWhite = side === "w";
   const isGameOver = status === "COMPLETED";
   const isActive = !isGameOver && turn === side;
   const hasWon = isGameOver && result === (isWhite ? "WHITE_WIN" : "BLACK_WIN");
   const timeMs = isWhite ? whiteTimeMs : blackTimeMs;
-  const materialAdvantage = useMemo(() => getMaterialAdvantage(pieces)[side],[side, pieces])
+  const materialAdvantage = useMemo(() => getMaterialAdvantage(pieces)[side],[side, pieces]);
+  const isLowTime = isActive && timeMs <= 20_000;
   
 
   return (
@@ -54,11 +64,14 @@ export default function PlayerInfoBar({ side, username }: PlayerInfoBarProps) {
         {isGameOver && result === "DRAW" && (
           <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-main-dark text-main-light">Remis</span>
         )}
-        <span
-          className={`font-mono text-sm font-bold px-3 py-1 rounded-lg ${
-            isActive ? "bg-main-darkest text-main-white ring-1 ring-main-accent/60" : "bg-main-darkest/60 text-main-light"}`}>
-          {formatTime(timeMs)}
-        </span>
+        {matchType === "ONLINE" && (
+          <span className={`font-mono text-sm font-bold px-3 py-1 rounded-lg 
+            ${isLowTime ? "bg-red-950/80 text-red-300 ring-1 ring-red-500/80" : isActive 
+            ? "bg-main-darkest text-main-white ring-1 ring-main-accent/60" : "bg-main-darkest/60 text-main-light"}`}>
+            {formatTime(timeMs)}
+          </span>
+        )}
+
       </div>
     </div>
   );

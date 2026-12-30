@@ -58,6 +58,7 @@ export type GameStore = {
         setAiDifficulty: (aiDifficulty: AIDifficulty) => void;
         confirmPromotion: (piece: PromotionPiece) => void;
         cancelPromotion: () => void;
+        tickClock: (deltaMs: number) => void;
         markAsSaved: () => void;
         syncAfterHydration: () => void;
         endGame: (result: GameResult, status?: GameStatus, endingReason?: string) => void
