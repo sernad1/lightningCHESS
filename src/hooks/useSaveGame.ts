@@ -1,19 +1,11 @@
 import { useEffect, useRef } from "react";
-import { useGameBlackTime, useGameFen, useGameId, useGameIsSaved, useGameMatchType, useGamePgn, useGamePlayerSide, useGameResult,
-  useGameStatus, useGameStoreActions, useGameTimeControlMode, useGameWhiteTime} from "@/stores/useGameStore";
+import { useGameId, useGameIsSaved, useGameResult, useGameStatus, useGameStore, useGameStoreActions} from "@/stores/useGameStore";
 import { saveCompletedGame } from "@/actions/savegame";
 
 export function useSaveGame() {
   const id = useGameId();
-  const matchType = useGameMatchType();
-  const timeControlMode = useGameTimeControlMode();
-  const playerSide = useGamePlayerSide();
   const status = useGameStatus();
   const result = useGameResult();
-  const pgn = useGamePgn();
-  const fen = useGameFen();
-  const whiteTimeMs = useGameWhiteTime();
-  const blackTimeMs = useGameBlackTime();
   const isSaved = useGameIsSaved();
   const { markAsSaved } = useGameStoreActions();
   const inFlightGameIdRef = useRef<string | null>(null);
@@ -23,6 +15,8 @@ export function useSaveGame() {
     if (inFlightGameIdRef.current === id) return;
 
     inFlightGameIdRef.current = id;
+    const { matchType, timeControlMode, playerSide, pgn, fen, whiteTimeMs, blackTimeMs } =
+      useGameStore.getState();
 
     saveCompletedGame({id, matchType, timeControlMode, playerSide, result, pgn, fen, whiteTimeMs, blackTimeMs})
       .then((res) => {
@@ -37,5 +31,5 @@ export function useSaveGame() {
         inFlightGameIdRef.current = null;
         console.error("Save game error:", err);
       });
-  }, [status, isSaved, id, result, matchType, timeControlMode, playerSide, pgn, fen, whiteTimeMs, blackTimeMs, markAsSaved]);
+  }, [status, isSaved, id, result, markAsSaved]);
 }

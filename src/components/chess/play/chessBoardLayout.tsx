@@ -9,6 +9,7 @@ import { useGamePlayerSide } from "@/stores/useGameStore";
 import GameOverModal from "../gameOverModal";
 import { useChessBot } from "@/hooks/useChessBot";
 import { useSaveGame } from "@/hooks/useSaveGame";
+import { useGameClock } from "@/hooks/useGameClock";
 
 interface ChessBoardLayoutProps {
     username?: string;
@@ -17,6 +18,7 @@ interface ChessBoardLayoutProps {
 
 export default function ChessBoardLayout({username, isGameOver}: ChessBoardLayoutProps){
     useChessBot();
+    useGameClock();
     useSaveGame();
     const playerSide = useGamePlayerSide();
     const [isBoardFlipped, setIsBoardFlipped] = useState(playerSide === "b");

@@ -45,7 +45,7 @@ export function GameSetupCard() {
       </div>
 
       <div className="space-y-2.5">
-        <span className="block text-xs font-semibold uppercase tracking-wider text-main-light/70">Czas gry</span>
+        <span className="block text-xs font-semibold uppercase tracking-wider text-main-light/70">{matchType === "ONLINE" ? "Czas gry" : "Poziom trudności"}</span>
           {matchType === "ONLINE" ? (
             <div className="grid grid-cols-3 gap-3">
               {TIME_MODES.map((mode) => {
